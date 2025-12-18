@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cosmic Ai — SENTINEL</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+</head>
+<body class="min-h-dvh bg-[#070A12] text-white antialiased selection:bg-fuchsia-500/20 selection:text-white" style="font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;">
+  <!-- Background: dark-matter + volumetric lighting + heartbeat -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none">
+    <div class="absolute inset-0 opacity-[0.9]" style="background:
+      radial-gradient(70rem 50rem at 20% 10%, rgba(88, 101, 255, 0.18), transparent 55%),
+      radial-gradient(60rem 45rem at 85% 20%, rgba(255, 67, 173, 0.12), transparent 55%),
+      radial-gradient(55rem 40rem at 55% 85%, rgba(68, 255, 205, 0.10), transparent 60%),
+      radial-gradient(90rem 70rem at 50% 50%, rgba(255,255,255,0.04), transparent 65%),
+      linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.15));"></div>
+
+    <div id="heartbeat" class="absolute -inset-[20%] opacity-[0.18]" style="
+      background:
+        radial-gradient(closest-side at 50% 50%, rgba(255, 255, 255, 0.12), transparent 62%),
+        radial-gradient(closest-side at 50% 50%, rgba(88, 101, 255, 0.18), transparent 70%),
+        radial-gradient(closest-side at 50% 50%, rgba(255, 67, 173, 0.14), transparent 74%);
+      filter: blur(24px);
+      transform: scale(1);
+      "></div>
+
+    <canvas id="ambient" class="absolute inset-0 opacity-70"></canvas>
+  </div>
+
+  <!-- Top: brand + spatial trails + aura -->
+  <header class="relative z-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-5">
+      <div class="flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="relative">
+            <div class="h-10 w-10 rounded-2xl bg-white/5 ring-1 ring-white/10 flex items-center justify-center overflow-hidden">
+              <div class="absolute inset-0 opacity-90" style="background: radial-gradient(circle at 30% 20%, rgba(255, 67, 173, 0.22), transparent 55%), radial-gradient(circle at 70% 80%, rgba(88, 101, 255, 0.20), transparent 55%), radial-gradient(circle at 50% 50%, rgba(68, 255, 205, 0.12), transparent 60%);"></div>
+              <div class="relative text-sm font-semibold tracking-tight" style="font-family: Space Grotesk, Inter, system-ui;">CS</div>
+            </div>
+            <div class="absolute -inset-2 -z-10 blur-xl opacity-60" style="background: radial-gradient(circle at 50% 50%, rgba(255,67,173,0.15), transparent 55%), radial-gradient(circle at 50% 50%, rgba(88,101,255,0.15), transparent 55%);"></div>
+          </div>
+
+          <div class="leading-tight">
+            <div class="flex items-baseline gap-2">
+              <h1 class="text-lg sm:text-xl font-semibold tracking-tight" style="font-family: Space Grotesk, Inter, system-ui;">Cosmic Ai</h1>
+              <span class="text-xs font-medium text-white/50 tracking-tight">SENTINEL</span>
+            </div>
+            <div class="text-xs text-white/60">
+              <span class="text-white/80">Overview Consciousness</span>
+              <span class="mx-2 text-white/30">•</span>
+              <span id="selfAwareLine" class="text-white/55">learning your flow</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button id="btnTeleport" class="group relative rounded-2xl bg-white/5 ring-1 ring-white/10 px-3.5 py-2 text-xs font-medium text-white/80 hover:text-white hover:bg-white/7 transition active:scale-[0.99]">
+            <span class="flex items-center gap-2">
+              <iconify-icon icon="lucide:orbit" width="18" height="18" style="stroke-width: 1.5;"></iconify-icon>
+              Teleport
+              <span class="hidden sm:inline text-white/40 font-normal">⌘K</span>
+            </span>
+            <span class="pointer-events-none absolute -inset-0.5 rounded-2xl opacity-0 group-hover:opacity-100 transition" style="background: radial-gradient(circle at 30% 20%, rgba(255, 67, 173, 0.18), transparent 55%), radial-gradient(circle at 80% 60%, rgba(88, 101, 255, 0.16), transparent 55%);"></span>
+          </button>
+
+          <button id="btnRewind" class="relative rounded-2xl bg-white/5 ring-1 ring-white/10 px-3.5 py-2 text-xs font-medium text-white/75 hover:text-white hover:bg-white/7 transition active:scale-[0.99]">
+            <span class="flex items-center gap-2">
+              <iconify-icon icon="lucide:rewind" width="18" height="18" style="stroke-width: 1.5;"></iconify-icon>
+              Rewind
+            </span>
+          </button>
+
+          <div class="relative">
+            <button id="btnA11y" class="relative rounded-2xl bg-white/5 ring-1 ring-white/10 px-3.5 py-2 text-xs font-medium text-white/75 hover:text-white hover:bg-white/7 transition active:scale-[0.99]">
+              <span class="flex items-center gap-2">
+                <iconify-icon icon="lucide:universal-access" width="18" height="18" style="stroke-width: 1.5;"></iconify-icon>
+                Comfort
+              </span>
+            </button>
+          </div>
+
+          <div class="hidden sm:flex items-center gap-2 rounded-2xl bg-white/5 ring-1 ring-white/10 px-3.5 py-2">
+            <div class="h-7 w-7 rounded-xl bg-white/10 ring-1 ring-white/10 grid place-items-center text-xs font-medium tracking-tight" style="font-family: Space Grotesk, Inter, system-ui;">A</div>
+            <div class="leading-tight">
+              <div class="text-xs font-medium text-white/85">Astra</div>
+              <div class="text-xs text-white/45">Operator Halo</div>
+            </div>
+            <div class="ml-2 h-2 w-2 rounded-full" id="haloDot" style="background: radial-gradient(circle at 30% 30%, rgba(68,255,205,0.95), rgba(88,101,255,0.55)); box-shadow: 0 0 18px rgba(68,255,205,0.25);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual breadcrumb trails -->
+      <div class="mt-4">
+        <div class="relative rounded-3xl bg-white/3 ring-1 ring-white/10 overflow-hidden">
+          <div class="absolute inset-0 opacity-70" style="background:
+            radial-gradient(35rem 12rem at 20% 50%, rgba(88,101,255,0.12), transparent 60%),
+            radial-gradient(28rem 10rem at 80% 30%, rgba(255,67,173,0.10), transparent 60%),
+            linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.08));"></div>
+          <div class="relative px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-xs text-white/60">
+              <span class="inline-flex items-center gap-2">
+                <span class="h-1.5 w-1.5 rounded-full bg-white/35"></span>
+                <span class="text-white/75">trail</span>
+              </span>
+              <div class="flex items-center gap-2" id="trail">
+                <!-- populated -->
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="hidden md:flex items-center gap-2 text-xs text-white/55">
+                <span class="text-white/75">physics</span>
+                <span id="physicsBadge" class="rounded-full bg-white/5 ring-1 ring-white/10 px-2 py-1 text-xs text-white/70">calm</span>
+              </div>
+              <button id="btnReality" class="rounded-2xl bg-white/5 ring-1 ring-white/10 px-3 py-2 text-xs font-medium text-white/75 hover:text-white hover:bg-white/7 transition active:scale-[0.99]">
+                <span class="flex items-center gap-2">
+                  <iconify-icon icon="lucide:settings-2" width="18" height="18" style="stroke-width: 1.5;"></iconify-icon>
+                  Reality Engine
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Spatial stage -->
+  <main class="relative z-10">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-5 pb-10">
+      <div class="relative">
+        <!-- Central System Health Core -->
+        <section class="relative">
+          <div class="relative rounded-[2.25rem] bg-white/[0.035] ring-1 ring-white/10 overflow-hidden">
+            <div class="absolute inset-0 opacity-90" style="background:
+              radial-gradient(40rem 28rem at 50% 35%, rgba(255,255,255,0.05), transparent 55%),
+              radial-gradient(34rem 22rem at 35% 70%, rgba(68,255,205,0.08), transparent 60%),
+              radial-gradient(30rem 20rem at 75% 70%, rgba(255,67,173,0.08), transparent 60%),
+              radial-gradient(50rem 25rem at 50% 105%, rgba(88,101,255,0.10), transparent 60%),
+              linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.12));"></div>
+
+            <div class="relative p-5 sm:p-7 lg:p-8">
+              <div class="flex flex-col lg:flex-row lg:items-start gap-6 lg:gap-8">
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-start justify-between gap-4">
+                    <div class="min-w-0">
+                      <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-white/95" style="font-family: Space Grotesk, Inter, system-ui;">
+                        System Health Core
+                      </h2>
+                      <p class="mt-1 text-xs sm:text-sm text-white/55">
+                        Metrics orbit. Alerts distort space. Your habits reshape the interface.
+                      </p>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                      <button id="btnPulse" class="rounded-2xl bg-white/5 ring-1 ring-white/10 px-3 py-2 text-xs font-medium text-white/75 hover:text-white hover:bg-white/7 transition active:scale-[0.99]">
+                        <span class="flex items-center gap-2">
+                          <iconify-icon icon="lucide:activity" width="18" height="18" style="stroke-width: 1.5;"></iconify-icon>
+                          Pulse
+                        </span>
+                      </button>
+                      <button id="btnWheel" class="rounded-2xl bg-white/5 ring-1 ring-white/10 px-3 py-2 text-xs font-medium text-white/75 hover:text-white hover:bg-white/7 transition active:scale-[0.99]">
+                        <span class="flex items-center gap-2">
+                          <iconify-icon icon="lucide:command" width="18" height="18" style="stroke-width: 1.5;"></iconify-icon>
+                          Wheel
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Orbit stage -->
+                  <div class="mt-6 relative">
+                    <div class="relative rounded-[2rem] bg-white/[0.03] ring-1 ring-white/10 overflow-hidden">
+                      <div class="absolute inset-0 opacity-80" style="background:
+                        radial-gradient(26rem 18rem at 40% 40%, rgba(88,101,255,0.14), transparent 60%),
+                        radial-gradient(24rem 16rem at 70% 55%, rgba(255,67,173,0.11), transparent 60%),
+                        radial-gradient(20rem 14rem at 55% 30%, rgba(68,255,205,0.10), transparent 62%),
+                        linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.12));"></div>
+
+                      <div class="relative h-[22rem] sm:h-[24rem] lg:h-[26rem]">
+                        <!-- Core -->
+                        <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+                          <div class="relative">
+                            <div id="coreGlow" class="absolute -inset-8 rounded-full blur-2xl opacity-70" style="background: radial-gradient(circle at 30% 30%, rgba(68,255,205,0.28), transparent 55%), radial-gradient(circle at 70% 50%, rgba(88,101,255,0.22), transparent 58%), radial-gradient(circle at 50% 70%, rgba(255,67,173,0.18), transparent 60%);"></div>
+                            <button id="core" class="group relative h-24 w-24 sm:h-28 sm:w-28 rounded-full bg-white/6 ring-1 ring-white/12 grid place-items-center overflow-hidden active:scale-[0.99] transition">
+                              <div class="absolute inset-0 opacity-90" style="background:
+                                radial-gradient(circle at 35% 25%, rgba(255,255,255,0.10), transparent 55%),
+                                radial-gradient(circle at 70% 70%, rgba(88,101,255,0.14), transparent 60%),
+                                radial-gradient(circle at 25% 80%, rgba(255,67,173,0.10), transparent 62%),
+                                radial-gradient(circle at 50% 50%, rgba(68,255,205,0.10), transparent 62%);"></div>
+                              <div class="relative text-center">
+                                <div class="text-xs text-white/60">integrity</div>
+                                <div id="integrity" class="text-2xl sm:text-3xl font-semibold tracking-tight text-white/90" style="font-family: Space Grotesk, Inter, system-ui;">98.2</div>
+                                <div class="mt-1 text-xs text-white/55">stable</div>
+                              </div>
+                              <div class="pointer-events-none absolute -inset-0.5 rounded-full opacity-0 group-hover:opacity-100 transition" style="background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.10), transparent 60%);"></div>
+                            </button>
+                          </div>
+                        </div>
+
+                        <!-- Orbits -->
+                        <div class="absolute inset-0">
+                          <div class="absolute inset-0 opacity-60" id="orbitRings">
+                            <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[16rem] w-[16rem] sm:h-[18rem] sm:w-[18rem] rounded-full ring-1 ring-white/8"></div>
+                            <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[12rem] w-[12rem] sm:h-[14rem] sm:w-[14rem] rounded-full ring-1 ring-white/10"></div>
+                            <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[9rem] w-[9rem] sm:h-[10rem] sm:w-[10rem] rounded-full ring-1 ring-white/12"></div>
+                          </div>
+
+                          <!-- Orbiting KPI nodes -->
+                          <div id="kpiOrbit" class="absolute inset-0">
+                            <!-- nodes injected -->
+                          </div>
+                        </div>
+
+                        <!-- Distortion overlay for critical alerts -->
+                        <div id="distort" class="absolute inset-0 opacity-0 transition-opacity duration-700 pointer-events-none" style="background:
+                          radial-gradient(18rem 10rem at 65% 55%, rgba(255, 80, 120, 0.12), transparent 60%),
+                          radial-gradient(12rem 8rem at 40% 45%, rgba(255, 80, 120, 0.08), transparent 65%);"></div>
+                      </div>
+                    </div>
+
+                    <!-- Living charts (non-normal): depth timeline -->
+                    <div class="mt-5 grid grid-cols-1 lg:grid-cols-2 gap-4">
+                      <div class="relative rounded-[2rem] bg-white/[0.03] ring-1 ring-white/10 overflow-hidden">
+                        <div class="absolute inset-0 opacity-80" style="background:
+                          radial-gradient(26rem 16rem at 30% 35%, rgba(88,101,255,0.14), transparent 60%),
+                          radial-gradient(22rem 14rem at 70% 70%, rgba(68,255,205,0.10), transparent 62%),
+                          linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.12));"></div>
+                        <div class="relative p-5 sm:p-6">
+                          <div class="flex items-center justify-between gap-3">
+                            <div>
+                              <div class="text-sm font-medium text-white/85 tracking-tight" style="font-family: Space Grotesk, Inter, system-ui;">Temporal Depth</div>
+                              <div class="mt-1 text-xs text-white/55">Time expressed as layers. Dive to zoom.</div>
+                            </div>
+                            <button id="btnDive" class="rounded-2xl bg-white/5 ring-1 ring-white/10 px-3 py-2 text-xs font-medium text-white/75 hover:text-white hover:bg-white/7 transition active:scale-[0.99]">
+                              <span class="flex items-center gap-2">
+                                <iconify-icon icon="lucide:move-down" width="18" height="18" style="stroke-width: 1.5;"></iconify-icon>
+                                Dive
+                              </span>
+                            </button>
+                          </div>
+                          <div class="mt-4 relative h-36 sm:h-40 rounded-[1.5rem] bg-black/20 ring-1 ring-white/10 overflow-hidden">
+                            <canvas id="depthChart" class="absolute inset-0"></canvas>
+                            <div class="absolute inset-0 pointer-events-none opacity-80" style="background:
+                              radial-gradient(16rem 10rem at 35% 40%, rgba(255,255,255,0.06), transparent 60%),
+                              radial-gradient(14rem 9rem at 75% 65%, rgba(255,67,173,0.08), transparent 65%);"></div>
+                          </div>
+                          <div class="mt-3 flex items-center justify-between text-xs text-white/55">
+                            <div class="flex items-center gap-2">
+                              <span class="h-1.5 w-1.5 rounded-full bg-indigo-300/70"></span>
+                              <span>flow</span>
+                              <span class="h-1.5 w-1.5 rounded-full bg-emerald-200/70 ml-2"></span>
+                              <span>stability</span>
+                            </div>
+                            <div id="anomalyLabel" class="text-white/45">no anomaly</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="relative rounded-[2rem] bg-white/[0.03] ring-1 ring-white/10 overflow-hidden">
+                        <div class="absolute inset-0 opacity-80" style="background:
+                          radial-gradient(26rem 16rem at 70% 35%, rgba(255,67,173,0.12), transparent 60%),
+                          radial-gradient(22rem 14rem at 30% 70%, rgba(88,101,255,0.12), transparent 62%),
+                          linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.12));"></div>
+                        <div class="relative p-5 sm:p-6">
+                          <div class="flex items-center justify-between gap-3">
+                            <div>
+                              <div class="text-sm font-medium text-white/85 tracking-tight" style="font-family: Space Grotesk, Inter, system-ui;">Nervous System</div>
+                              <div class="mt-1 text-xs text-white/55">Events as particles. Load changes motion density.</div>
+                            </div>
+                            <button id="btnStress" class="rounded-2xl bg-white/5 ring-1 ring-white/10 px-3 py-2 text-xs font-medium text-white/75 hover:text-white hover:bg-white/7 transition active:scale-[0.99]">
+                              <span class="flex items-center gap-2">
+                                <iconify-icon icon="lucide:zap" width="18" height="18" style="stroke-width: 1.5;"></iconify-icon>
+                                Stress
+                              </span>
+                            </button>
+                          </div>
+
+                          <div class="mt-4 relative h-36 sm:h-40 rounded-[1.5rem] bg-black/20 ring-1 ring-white/10 overflow-hidden">
+                            <canvas id="nervous" class="absolute inset-0"></canvas>
+                            <div class="absolute inset-0 pointer-events-none opacity-70" style="background:
+                              radial-gradient(16rem 10rem at 50% 50%, rgba(255,255,255,0.05), transparent 60%),
+                              radial-gradient(14rem 9rem at 70% 35%, rgba(68,255,205,0.08), transparent 65%);"></div>
+                          </div>
+
+                          <div class="mt-3 flex items-center justify-between text-xs text-white/55">
+                            <div class="flex items-center gap-2">
+                              <span class="text-white/70">load</span>
+                              <span id="loadPill" class="rounded-full bg-white/5 ring-1 ring-white/10 px-2 py-1 text-xs text-white/70">0.34</span>
+                              <span class="text-white/40">interpolated</span>
+                            </div>
+                            <div class="text-white/45">events drift, never snap</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Floating modules (navigation-as-space) -->
+                <aside class="lg:w-[22rem] shrink-0">
+                  <div class="relative rounded-[2.25rem] bg-white/[0.035] ring-1 ring-white/10 overflow-hidden">
+                    <div class="absolute inset-0 opacity-90" style="background:
+                      radial-gradient(26rem 16rem at 35% 25%, rgba(255,67,173,0.10), transparent 60%),
+                      radial-gradient(26rem 18rem at 75% 70%, rgba(88,101,255,0.10), transparent 60%),
+                      linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.12));"></div>
+
+                    <div class="relative p-5 sm:p-6">
+                      <div class="flex items-start justify-between gap-4">
+                        <div>
+                          <div class="text-sm font-medium text-white/85 tracking-tight" style="font-family: Space Grotesk, Inter, system-ui;">Spatial Portals</div>
+                          <div class="mt-1 text-xs text-white/55">No menus. Modules drift toward your usage.</div>
+                        </div>
+                        <button id="btnShuffle" class="rounded-2xl bg-white/5 ring-1 ring-white/10 px-3 py-2 text-xs font-medium text-white/75 hover:text-white hover:bg-white/7 transition active:scale-[0.99]">
+                          <span class="flex items-center gap-2">
+                            <iconify-icon icon="lucide:sparkles" width="18" height="18" style="stroke-width: 1.5;"></iconify-icon>
+                            Evolve
+                          </span>
+                        </button>
+                      </div>
+
+                      <div id="modules" class="mt-5 relative h-[20rem] sm:h-[22rem] rounded-[1.75rem] bg-black/20 ring-1 ring-white/10 overflow-hidden">
+                        <div class="absolute inset-0 opacity-80" style="background:
+                          radial-gradient(18rem 14rem at 40% 40%, rgba(255,255,255,0.05), transparent 60%),
+                          radial-gradient(18rem 14rem at 75% 75%, rgba(68,255,205,0.06), transparent 62%);"></div>
+                        <!-- module chips injected -->
+                      </div>
+
+                      <div class="mt-4 flex items-center justify-between text-xs text-white/55">
+                        <div class="flex items-center gap-2">
+                          <span class="h-1.5 w-1.5 rounded-full bg-white/35"></span>
+                          <span>daily reorg</span>
+                          <span class="mx-1 text-white/25">•</span>
+                          <span class="text-white/45">per-user drift</span>
+                        </div>
+                        <button id="btnResetPersona" class="text-xs font-medium text-white/70 hover:text-white/90 transition">reset persona</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Tables from hell (streams) -->
+                  <div class="mt-4 relative rounded-[2.25rem] bg-white/[0.035] ring-1 ring-white/10 overflow-hidden">
+                    <div class="absolute inset-0 opacity-90" style="background:
+                      radial-gradient(22rem 14rem at 30% 35%, rgba(88,101,255,0.10), transparent 60%),
+                      radial-gradient(20rem 14rem at 80% 70%, rgba(255,67,173,0.09), transparent 62%),
+                      linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.12));"></div>
+
+                    <div class="relative p-5 sm:p-6">
+                      <div class="flex items-start justify-between gap-4">
+                        <div>
+                          <div class="text-sm font-medium text-white/85 tracking-tight" style="font-family: Space Grotesk, Inter, system-ui;">Stream Ledger</div>
+                          <div class="mt-1 text-xs text-white/55">Rows behave like flow. Hover reveals hidden layers.</div>
+                        </div>
+                        <button id="btnSortFlow" class="rounded-2xl bg-white/5 ring-1 ring-white/10 px-3 py-2 text-xs font-medium text-white/75 hover:text-white hover:bg-white/7 transition active:scale-[0.99]">
+                          <span class="flex items-center gap-2">
+                            <iconify-icon icon="lucide:arrow-down-up" width="18" height="18" style="stroke-width: 1.5;"></iconify-icon>
+                            Flux sort
+                          </span>
+                        </button>
+                      </div>
+
+                      <div class="mt-5">
+                        <div id="stream" class="space-y-2">
+                          <!-- rows injected -->
+                        </div>
+                      </div>
+
+                      <div class="mt-4 flex items-center justify-between text-xs text-white/55">
+                        <div class="flex items-center gap-2">
+                          <span class="text-white/70">infinite feel</span>
+                          <span class="text-white/40">virtualized illusion</span>
+                        </div>
+                        <button id="btnMoreRows" class="text-xs font-medium text-white/70 hover:text-white/90 transition">summon more</button>
+                      </div>
+                    </div>
+                  </div>
+                </aside>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Teleport Palette (command) -->
+  <div id="palette" class="fixed inset-0 z-40 hidden">
+    <div id="paletteBackdrop" class="absolute inset-0 bg-black/60" style="backdrop-filter: blur(10px);"></div>
+
+    <div class="absolute inset-x-0 top-10 sm:top-16 mx-auto max-w-3xl px-4 sm:px-6">
+      <div class="relative rounded-[2.25rem] bg-white/[0.06] ring-1 ring-white/10 overflow-hidden">
+        <div class="absolute inset-0 opacity-90" style="background:
+          radial-gradient(30rem 20rem at 30% 25%, rgba(88,101,255,0.20), transparent 60%),
+          radial-gradient(26rem 18rem at 70% 60%, rgba(255,67,173,0.16), transparent 62%),
+          radial-gradient(26rem 18rem at 50% 95%, rgba(68,255,205,0.12), transparent 62%),
+          linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.10));"></div>
+
+        <div class="relative p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-xs text-white/60">
+              <span class="h-2 w-2 rounded-full" style="background: radial-gradient(circle at 30% 30%, rgba(68,255,205,0.95), rgba(88,101,255,0.55)); box-shadow: 0 0 18px rgba(68,255,205,0.20);"></span>
+              <span class="text-white/75 font-medium tracking-tight" style="font-family: Space Grotesk, Inter, system-ui;">Teleportation</span>
+              <span class="text-white/40">natural language</span>
+            </div>
+            <button id="btnClosePalette" class="rounded-2xl bg-white/5 ring-1 ring-white/10 px-3 py-2 text-xs font-medium text-white/75 hover:text-white hover:bg-white/7 transition active:scale-[0.99]">
+              <span class="flex items-center gap-2">
+                <iconify-icon icon="lucide:x" width="18" height="18" style="stroke-width: 1.5;"></iconify-icon>
+                Close
+              </span>
+            </button>
+          </div>
+
+          <div class="mt-4 relative">
+            <div class="relative rounded-[1.75rem] bg-black/30 ring-1 ring-white/10 overflow-hidden">
+              <div class="absolute inset-0 opacity-80" style="background: radial-gradient(18rem 12rem at 35% 40%, rgba(255,255,255,0.05), transparent 60%);"></div>
+              <div class="relative flex items-center gap-3 px-4 py-3">
+                <iconify-icon icon="lucide:search" width="20" height="20" class="text-white/60" style="stroke-width: 1.5;"></iconify-icon>
+                <input id="paletteInput" class="w-full bg-transparent outline-none text-sm text-white/90 placeholder:text-white/40" placeholder="Try: “show suspicious auth”, “open reality engine”, “trace anomaly”, “create role halo”…" />
+                <span class="text-xs text-white/40 hidden sm:inline">enter</span>
+              </div>
+            </div>
+
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="relative rounded-[1.75rem] bg-white/[0.035] ring-1 ring-white/10 p-4 overflow-hidden">
+                <div class="absolute inset-0 opacity-80" style="background: radial-gradient(16rem 10rem at 35% 35%, rgba(88,101,255,0.14), transparent 62%);"></div>
+                <div class="relative">
+                  <div class="text-xs text-white/55">results appear as nodes</div>
+                  <div id="resultNodes" class="mt-3 flex flex-wrap gap-2">
+                    <!-- nodes -->
+                  </div>
+                </div>
+              </div>
+
+              <div class="relative rounded-[1.75rem] bg-white/[0.035] ring-1 ring-white/10 p-4 overflow-hidden">
+                <div class="absolute inset-0 opacity-80" style="background: radial-gradient(16rem 10rem at 70% 35%, rgba(255,67,173,0.12), transparent 62%);"></div>
+                <div class="relative">
+                  <div class="text-xs text-white/55">intent memory</div>
+                  <div class="mt-3 space-y-2 text-xs" id="intentList"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 text-xs text-white/50">
+              <span class="text-white/70">Gesture:</span> press and hold <span class="text-white/70">space</span> to summon wheel (desktop). Touch: long-press core.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command Wheel -->
+  <div id="wheel" class="fixed inset-0 z-50 hidden">
+    <div id="wheelBackdrop" class="absolute inset-0 bg-black/60" style="backdrop-filter: blur(10px);"></div>
+    <div class="absolute inset-0 grid place-items-center px-6">
+      <div class="relative">
+        <div class="absolute -inset-14 rounded-full blur-3xl opacity-70" style="background:
+          radial-gradient(circle at 35% 30%, rgba(88,101,255,0.22), transparent 55%),
+          radial-gradient(circle at 70% 65%, rgba(255,67,173,0.18), transparent 55%),
+          radial-gradient(circle at 50% 75%, rgba(68,255,205,0.14), transparent 60%);"></div>
+
+        <div class="relative h-72 w-72 sm:h-80 sm:w-80 rounded-full bg-white/[0.05] ring-1 ring-white/10 overflow-hidden">
+          <div class="absolute inset-0 opacity-80" style="background:
+            radial-gradient(circle at 50% 50%, rgba(255,255,255,0.06), transparent 62%),
+            radial-gradient(circle at 30% 20%, rgba(88,101,255,0.16), transparent 60%),
+            radial-gradient(circle at 80% 70%, rgba(255,67,173,0.12), transparent 60%);"></div>
+
+          <button id="wheelCenter" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-24 w-24 rounded-full bg-black/30 ring-1 ring-white/12 grid place-items-center text-center">
+            <div>
+              <div class="text-xs text-white/60">command</div>
+              <div class="text-sm font-medium tracking-tight text-white/85" style="font-family: Space Grotesk, Inter, system-ui;">WHEEL</div>
+            </div>
+          </button>
+
+          <div id="wheelItems" class="absolute inset-0">
+            <!-- items injected -->
+          </div>
+        </div>
+
+        <div class="mt-4 flex items-center justify-center gap-2 text-xs text-white/55">
+          <span class="text-white/70">Release</span>
+          <span class="text-white/40">to execute • escape to cancel</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reality Engine Modal -->
+  <div id="reality" class="fixed inset-0 z-50 hidden">
+    <div id="realityBackdrop" class="absolute inset-0 bg-black/60" style="backdrop-filter: blur(10px);"></div>
+    <div class="absolute inset-x-0 top-10 sm:top-16 mx-auto max-w-2xl px-4 sm:px-6">
+      <div class="relative rounded-[2.25rem] bg-white/[0.06] ring-1 ring-white/10 overflow-hidden">
+        <div class="absolute inset-0 opacity-90" style="background:
+          radial-gradient(28rem 18rem at 30% 25%, rgba(68,255,205,0.14), transparent 62%),
+          radial-gradient(26rem 18rem at 75% 60%, rgba(88,101,255,0.18), transparent 62%),
+          radial-gradient(26rem 18rem at 55% 105%, rgba(255,67,173,0.14), transparent 62%),
+          linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.10));"></div>
+
+        <div class="relative p-5 sm:p-6">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <div class="text-sm font-medium text-white/90 tracking-tight" style="font-family: Space Grotesk, Inter, system-ui;">Reality Engine</div>
+              <div class="mt-1 text-xs text-white/55">Settings alter physics. Experimental layers can destabilize the UI.</div>
+            </div>
+            <button id="btnCloseReality" class="rounded-2xl bg-white/5 ring-1 ring-white/10 px-3 py-2 text-xs font-medium text-white/75 hover:text-white hover:bg-white/7 transition active:scale-[0.99]">
+              <span class="flex items-center gap-2">
+                <iconify-icon icon="lucide:x" width="18" height="18" style="stroke-width: 1.5;"></iconify-icon>
+                Close
+              </span>
+            </button>
+          </div>
+
+          <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="relative rounded-[1.75rem] bg-black/25 ring-1 ring-white/10 overflow-hidden">
+              <div class="absolute inset-0 opacity-80" style="background: radial-gradient(16rem 12rem at 35% 35%, rgba(88,101,255,0.14), transparent 62%);"></div>
+              <div class="relative p-4">
+                <div class="text-xs text-white/60">motion sensitivity</div>
+                <div class="mt-3 flex gap-2">
+                  <button data-motion="calm" class="motionBtn flex-1 rounded-2xl bg-white/5 ring-1 ring-white/10 px-3 py-2 text-xs font-medium text-white/80 hover:text-white hover:bg-white/7 transition">calm</button>
+                  <button data-motion="alive" class="motionBtn flex-1 rounded-2xl bg-white/5 ring-1 ring-white/10 px-3 py-2 text-xs font-medium text-white/80 hover:text-white hover:bg-white/7 transition">alive</button>
+                  <button data-motion="wild" class="motionBtn flex-1 rounded-2xl bg-white/5 ring-1 ring-white/10 px-3 py-2 text-xs font-medium text-white/80 hover:text-white hover:bg-white/7 transition">wild</button>
+                </div>
+                <div class="mt-3 text-xs text-white/50">calm reduces density and parallax.</div>
+              </div>
+            </div>
+
+            <div class="relative rounded-[1.75rem] bg-black/25 ring-1 ring-white/10 overflow-hidden">
+              <div class="absolute inset-0 opacity-80" style="background: radial-gradient(16rem 12rem at 70% 35%, rgba(255,67,173,0.12), transparent 62%);"></div>
+              <div class="relative p-4">
+                <div class="text-xs text-white/60">contrast adapt</div>
+                <div class="mt-3 flex gap-2">
+                  <button data-contrast="subtle" class="contrastBtn flex-1 rounded-2xl bg-white/5 ring-1 ring-white/10 px-3 py-2 text-xs font-medium text-white/80 hover:text-white hover:bg-white/7 transition">subtle</button>
+                  <button data-contrast="crisp" class="contrastBtn flex-1 rounded-2xl bg-white/5 ring-1 ring-white/10 px-3 py-2 text-xs font-medium text-white/80 hover:text-white hover:bg-white/7 transition">crisp</button>
+                </div>
+                <div class="mt-3 text-xs text-white/50">crisp tightens edges and increases legibility.</div>
+              </div>
+            </div>
+
+            <div class="relative rounded-[1.75rem] bg-black/25 ring-1 ring-white/10 overflow-hidden sm:col-span-2">
+              <div class="absolute inset-0 opacity-80" style="background: radial-gradient(28rem 16rem at 50% 50%, rgba(68,255,205,0.10), transparent 62%);"></div>
+              <div class="relative p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                  <div class="text-xs text-white/60">experimental: unstable field</div>
+                  <div class="mt-1 text-xs text-white/50">adds micro-distortion and higher anomaly sensitivity.</div>
+                </div>
+                <button id="btnUnstable" class="rounded-2xl bg-white/5 ring-1 ring-white/10 px-3.5 py-2 text-xs font-medium text-white/80 hover:text-white hover:bg-white/7 transition active:scale-[0.99]">
+                  <span class="flex items-center gap-2">
+                    <iconify-icon icon="lucide:flame" width="18" height="18" style="stroke-width: 1.5;"></iconify-icon>
+                    toggle unstable
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 text-xs text-white/50">
+            Changing physics is stateful; it rewinds and replays transitions.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifications (drift + decay) -->
+  <div class="fixed right-4 sm:right-6 bottom-4 sm:bottom-6 z-40 w-[22rem] max-w-[calc(100vw-2rem)] space-y-2" id="notifs"></div>
+
+  <script>
+    // ------- Utilities -------
+    const $ = (s, r=document) => r.querySelector(s);
+    const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+    const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+    const lerp = (a,b,t)=>a+(b-a)*t;
+
+    function uid(){
+      const buf = new Uint32Array(4);
+      crypto.getRandomValues(buf);
+      return Array.from(buf).map(n=>n.toString(16)).join("");
+    }
+
+    // ------- Persona (per-user, per-day) -------
+    const DAY = Math.floor(Date.now() / (24*60*60*1000));
+    const personaKey = "sentinel_persona_v1";
+    const stored = localStorage.getItem(personaKey);
+    let persona = stored ? JSON.parse(stored) : null;
+
+    if(!persona || persona.day !== DAY){
+      persona = {
+        id: persona?.id || uid(),
+        day: DAY,
+        usage: persona?.usage || {}, // toolId => weight
+        intent: persona?.intent || [],
+        physics: persona?.physics || { motion: "alive", contrast: "subtle", unstable: false }
+      };
+      localStorage.setItem(personaKey, JSON.stringify(persona));
+    }
+
+    function bumpUsage(id, amt=1){
+      persona.usage[id] = (persona.usage[id] || 0) + amt;
+      localStorage.setItem(personaKey, JSON.stringify(persona));
+    }
+
+    function addIntent(line){
+      const max = 6;
+      const cleaned = line.trim().slice(0, 64);
+      if(!cleaned) return;
+      persona.intent = [cleaned, ...persona.intent.filter(x=>x!==cleaned)].slice(0, max);
+      localStorage.setItem(personaKey, JSON.stringify(persona));
+      renderIntent();
+    }
+
+    // ------- Self-aware line -------
+    const selfAwareLine = $("#selfAwareLine");
+    function updateSelfAwareLine(){
+      const u = persona.usage;
+      const entries = Object.entries(u).sort((a,b)=>b[1]-a[1]);
+      const top = entries[0]?.[0];
+      const msg = top
+        ? `learning: your gravity favors “${top}”`
+        : "learning your flow";
+      selfAwareLine.textContent = msg;
+    }
+    updateSelfAwareLine();
+
+    // ------- Trail (visual breadcrumbs) -------
+    const trailEl = $("#trail");
+    const historyKey = "sentinel_trail_v1";
+    let trail = JSON.parse(localStorage.getItem(historyKey) || "[]");
+    function pushTrail(node){
+      trail.push({ node, t: Date.now() });
+      trail = trail.slice(-7);
+      localStorage.setItem(historyKey, JSON.stringify(trail));
+      renderTrail();
+    }
+    function renderTrail(){
+      trailEl.innerHTML = "";
+      const now = Date.now();
+      trail.forEach((x,i)=>{
+        const age = clamp((now - x.t) / (1000*60*30), 0, 1); // 30 min fade
+        const opacity = lerp(0.9, 0.35, age);
+        const size = lerp(0.9, 0.75, age);
+        const el = document.createElement("button");
+        el.className = "group inline-flex items-center gap-2 rounded-full bg-white/5 ring-1 ring-white/10 px-2.5 py-1 text-xs text-white/70 hover:text-white transition";
+        el.style.opacity = opacity.toFixed(3);
+        el.style.transform = `scale(${size})`;
+        el.innerHTML = `
+          <span class="h-1.5 w-1.5 rounded-full bg-white/35"></span>
+          <span class="truncate max-w-28 sm:max-w-44">${x.node}</span>
+        `;
+        el.addEventListener("click", ()=>notify(`rewind → ${x.node}`, "calm"));
+        trailEl.appendChild(el);
+
+        if(i < trail.length-1){
+          const dot = document.createElement("span");
+          dot.className = "text-white/25 text-xs";
+          dot.textContent = "·";
+          trailEl.appendChild(dot);
+        }
+      });
+    }
+    renderTrail();
+
+    // ------- Notifications (drift, decay, merge) -------
+    const notifs = $("#notifs");
+    let notifState = [];
+    function notify(text, urgency="normal"){
+      const temp = urgency === "critical" ? "warm" : urgency === "calm" ? "cool" : "neutral";
+      const id = uid();
+
+      // merge if same temp within short time
+      const now = Date.now();
+      const mergeTarget = notifState.find(n => n.temp === temp && (now - n.t) < 3500);
+      if(mergeTarget){
+        mergeTarget.count += 1;
+        mergeTarget.text = text;
+        mergeTarget.t = now;
+        renderNotifs();
+        return;
+      }
+
+      notifState.unshift({ id, text, t: now, temp, count: 1 });
+      notifState = notifState.slice(0, 4);
+      renderNotifs();
+
+      // decay
+      setTimeout(()=> {
+        notifState = notifState.filter(n => n.id !== id);
+        renderNotifs();
+      }, urgency==="critical" ? 8500 : 6500);
+    }
+
+    function renderNotifs(){
+      notifs.innerHTML = "";
+      const now = Date.now();
+      notifState.forEach((n, idx)=>{
+        const age = clamp((now - n.t)/6500, 0, 1);
+        const opacity = lerp(0.95, 0.0, age);
+        const y = lerp(0, 18, age);
+        const blur = lerp(0, 6, age);
+
+        const tempBg = n.temp === "warm"
+          ? "radial-gradient(18rem 12rem at 20% 30%, rgba(255,90,120,0.18), transparent 60%), radial-gradient(16rem 10rem at 80% 70%, rgba(255,160,90,0.10), transparent 62%)"
+          : n.temp === "cool"
+            ? "radial-gradient(18rem 12rem at 30% 30%, rgba(88,101,255,0.18), transparent 60%), radial-gradient(16rem 10rem at 70% 70%, rgba(68,255,205,0.10), transparent 62%)"
+            : "radial-gradient(18rem 12rem at 30% 30%, rgba(255,255,255,0.08), transparent 60%)";
+
+        const el = document.createElement("div");
+        el.className = "relative rounded-[1.5rem] bg-white/[0.06] ring-1 ring-white/10 overflow-hidden";
+        el.style.opacity = opacity.toFixed(3);
+        el.style.transform = `translateY(${y}px)`;
+        el.style.filter = `blur(${blur}px)`;
+        el.innerHTML = `
+          <div class="absolute inset-0 opacity-90" style="background:${tempBg};"></div>
+          <div class="relative p-4 flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs text-white/60">${n.temp === "warm" ? "urgent drift" : n.temp === "cool" ? "quiet drift" : "drift"}</div>
+              <div class="mt-1 text-sm text-white/85 truncate">${escapeHtml(n.text)}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${n.count > 1 ? `<div class="text-xs text-white/60 rounded-full bg-black/25 ring-1 ring-white/10 px-2 py-1">${n.count}</div>` : ""}
+              <button class="dismiss rounded-2xl bg-white/5 ring-1 ring-white/10 px-2.5 py-2 text-xs text-white/70 hover:text-white transition" data-id="${n.id}">dismiss</button>
+            </div>
+          </div>
+        `;
+        el.querySelector(".dismiss").addEventListener("click", (e)=>{
+          const id = e.currentTarget.getAttribute("data-id");
+          notifState = notifState.filter(x=>x.id !== id);
+          renderNotifs();
+        });
+        notifs.appendChild(el);
+      });
+    }
+
+    function escapeHtml(s){
+      return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    // ------- KPI Orbit -------
+    const kpiOrbit = $("#kpiOrbit");
+    const kpis = [
+      { id:"auth", name:"Auth Drift", val: "0.08", sub:"variance", hue:"indigo", icon:"lucide:shield" },
+      { id:"latency", name:"Latency", val:"142", sub:"ms", hue:"fuchsia", icon:"lucide:gauge" },
+      { id:"throughput", name:"Throughput", val:"4.2", sub:"k/s", hue:"emerald", icon:"lucide:arrow-up-right" },
+      { id:"errors", name:"Errors", val:"0.7", sub:"%", hue:"rose", icon:"lucide:triangle-alert" },
+      { id:"jobs", name:"Jobs", val:"1,284", sub:"active", hue:"sky", icon:"lucide:cpu" },
+      { id:"cost", name:"Burn", val:"1.9", sub:"x", hue:"amber", icon:"lucide:flame" },
+    ];
+
+    function hueBg(h){
+      const map = {
+        indigo: "radial-gradient(circle at 30% 30%, rgba(88,101,255,0.22), transparent 62%)",
+        fuchsia: "radial-gradient(circle at 30% 30%, rgba(255,67,173,0.18), transparent 62%)",
+        emerald: "radial-gradient(circle at 30% 30%, rgba(68,255,205,0.14), transparent 62%)",
+        rose: "radial-gradient(circle at 30% 30%, rgba(255,90,120,0.16), transparent 62%)",
+        sky: "radial-gradient(circle at 30% 30%, rgba(120,200,255,0.14), transparent 62%)",
+        amber: "radial-gradient(circle at 30% 30%, rgba(255,190,90,0.14), transparent 62%)",
+      };
+      return map[h] || "radial-gradient(circle at 30% 30%, rgba(255,255,255,0.10), transparent 62%)";
+    }
+
+    function renderKpiOrbit(){
+      kpiOrbit.innerHTML = "";
+      const usage = persona.usage;
+      const weights = kpis.map(k => (usage[k.id] || 0));
+      const maxW = Math.max(1, ...weights);
+
+      // angles derived from persona id for uniqueness
+      const seed = hashToUnit(persona.id + ":" + persona.day);
+      const base = seed * Math.PI * 2;
+
+      kpis.forEach((k, i)=>{
+        const w = (usage[k.id] || 0) / maxW; // 0..1
+        const radius = lerp(150, 105, w); // frequent tools drift closer
+        const fade = lerp(0.55, 1.0, clamp(w*1.4, 0, 1)); // rare fade but never disappear
+        const angle = base + (i / kpis.length) * Math.PI * 2;
+
+        const el = document.createElement("button");
+        el.className = "group absolute left-1/2 top-1/2 rounded-[1.5rem] bg-white/[0.06] ring-1 ring-white/10 overflow-hidden px-3 py-2 text-left active:scale-[0.99] transition";
+        el.style.opacity = fade.toFixed(3);
+        el.style.transform = `translate(-50%, -50%) translate(${Math.cos(angle)*radius}px, ${Math.sin(angle)*radius}px)`;
+        el.style.willChange = "transform";
+
+        el.innerHTML = `
+          <div class="absolute inset-0 opacity-90" style="background:${hueBg(k.hue)};"></div>
+          <div class="relative flex items-start gap-2">
+            <div class="mt-0.5 h-8 w-8 rounded-2xl bg-black/25 ring-1 ring-white/10 grid place-items-center text-white/75">
+              <iconify-icon icon="${k.icon}" width="18" height="18" style="stroke-width: 1.5;"></iconify-icon>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs text-white/55 truncate">${k.name}</div>
+              <div class="mt-1 flex items-baseline gap-1.5">
+                <div class="text-sm font-medium text-white/85 tracking-tight" style="font-family: Space Grotesk, Inter, system-ui;">${k.val}</div>
+                <div class="text-xs text-white/50">${k.sub}</div>
+              </div>
+            </div>
+          </div>
+          <div class="pointer-events-none absolute -inset-0.5 rounded-[1.6rem] opacity-0 group-hover:opacity-100 transition" style="background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.10), transparent 62%);"></div>
+        `;
+
+        el.addEventListener("mouseenter", ()=>focusMetric(k.id));
+        el.addEventListener("mouseleave", ()=>focusMetric(null));
+        el.addEventListener("click", ()=>{
+          bumpUsage(k.id, 2);
+          updateSelfAwareLine();
+          renderKpiOrbit();
+          pushTrail(`metric:${k.id}`);
+          notify(`focused ${k.name}`, "neutral");
+          if(k.id === "errors"){
+            triggerCriticalRipple();
+          }
+        });
+
+        kpiOrbit.appendChild(el);
+      });
+    }
+
+    function focusMetric(id){
+      // Pull related data closer: emphasize orbit + dim unrelated
+      $$("#kpiOrbit > button").forEach(btn=>{
+        if(!id){
+          btn.style.filter = "none";
+          btn.style.transform = btn.style.transform.replace(/ scale\([^)]+\)/, "");
+          return;
+        }
+        const isTarget = btn.innerText.toLowerCase().includes(id);
+        btn.style.filter = isTarget ? "none" : "saturate(0.7) brightness(0.85)";
+        btn.style.transform += isTarget ? " scale(1.03)" : " scale(0.985)";
+      });
+    }
+
+    renderKpiOrbit();
+
+    // ------- Spatial Modules (navigation-as-space) -------
+    const modulesEl = $("#modules");
+    const modules = [
+      { id:"flows", name:"Flow Forge", icon:"lucide:git-branch", hint:"orchestrate pipelines" },
+      { id:"roles", name:"Halo Roles", icon:"lucide:circle-user", hint:"permission auras" },
+      { id:"anomaly", name:"Anomaly Trace", icon:"lucide:scan-search", hint:"infection mapping" },
+      { id:"ledger", name:"Stream Ledger", icon:"lucide:align-left", hint:"living table" },
+      { id:"deploy", name:"Deploy Ritual", icon:"lucide:rocket", hint:"safe launches" },
+      { id:"models", name:"Model Vault", icon:"lucide:layers", hint:"weights & lineage" },
+      { id:"audits", name:"Audit Veil", icon:"lucide:footprints", hint:"quiet compliance" },
+      { id:"secrets", name:"Secret Lattice", icon:"lucide:key-round", hint:"sealed access" },
+    ];
+
+    function renderModules(){
+      modulesEl.querySelectorAll(".mod").forEach(n=>n.remove());
+
+      const u = persona.usage;
+      const maxW = Math.max(1, ...modules.map(m=>u[m.id]||0));
+      const seed = hashToUnit(persona.id + ":mods:" + persona.day);
+      const rng = mulberry32(Math.floor(seed*1e9));
+
+      // positions are gently different per user/day; usage influences center gravity
+      const rect = modulesEl.getBoundingClientRect();
+      const W = rect.width || 320;
+      const H = rect.height || 320;
+      const cx = W/2, cy = H/2;
+
+      const sorted = modules.slice().sort((a,b)=>(u[b.id]||0)-(u[a.id]||0));
+
+      sorted.forEach((m, idx)=>{
+        const w = (u[m.id]||0)/maxW; // 0..1
+        const gravity = lerp(0.55, 0.18, w); // higher usage -> closer to center
+        const angle = (idx/ sorted.length)*Math.PI*2 + rng()*0.8;
+        const rx = lerp(W*0.36, W*0.18, w);
+        const ry = lerp(H*0.36, H*0.18, w);
+        const x = cx + Math.cos(angle)*rx*gravity + (rng()-0.5)*W*0.06;
+        const y = cy + Math.sin(angle)*ry*gravity + (rng()-0.5)*H*0.06;
+
+        const fade = lerp(0.55, 1.0, clamp(w*1.4, 0, 1));
+        const scale = lerp(0.92, 1.0, clamp(w*1.2, 0, 1));
+
+        const chip = document.createElement("button");
+        chip.className = "mod group absolute rounded-[1.5rem] bg-white/[0.06] ring-1 ring-white/10 overflow-hidden px-3 py-2 text-left hover:bg-white/[0.075] transition active:scale-[0.99]";
+        chip.style.left = `${x}px`;
+        chip.style.top = `${y}px`;
+        chip.style.transform = `translate(-50%, -50%) scale(${scale})`;
+        chip.style.opacity = fade.toFixed(3);
+
+        chip.innerHTML = `
+          <div class="absolute inset-0 opacity-90" style="background:
+            radial-gradient(14rem 10rem at 30% 30%, rgba(255,255,255,0.06), transparent 62%),
+            radial-gradient(14rem 10rem at 80% 70%, rgba(88,101,255,0.10), transparent 62%);"></div>
+          <div class="relative flex items-start gap-2">
+            <div class="mt-0.5 h-9 w-9 rounded-2xl bg-black/25 ring-1 ring-white/10 grid place-items-center text-white/75">
+              <iconify-icon icon="${m.icon}" width="18" height="18" style="stroke-width: 1.5;"></iconify-icon>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-medium text-white/85 tracking-tight truncate" style="font-family: Space Grotesk, Inter, system-ui;">${m.name}</div>
+              <div class="mt-1 text-xs text-white/50 truncate">${m.hint}</div>
+            </div>
+          </div>
+          <div class="pointer-events-none absolute -inset-0.5 rounded-[1.6rem] opacity-0 group-hover:opacity-100 transition" style="background: radial-gradient(circle at 30% 20%, rgba(255,67,173,0.10), transparent 62%), radial-gradient(circle at 80% 60%, rgba(68,255,205,0.08), transparent 62%);"></div>
+        `;
+
+        chip.addEventListener("click", ()=>{
+          bumpUsage(m.id, 2);
+          updateSelfAwareLine();
+          renderModules();
+          renderKpiOrbit();
+          pushTrail(`portal:${m.id}`);
+          notify(`teleporting → ${m.name}`, "normal");
+          if(m.id === "anomaly") triggerAnomaly();
+        });
+
+        modulesEl.appendChild(chip);
+      });
+    }
+
+    // Ensure module render after layout
+    const ro = new ResizeObserver(()=>renderModules());
+    ro.observe(modulesEl);
+    renderModules();
+
+    // ------- Stream Ledger (rows as streams) -------
+    const streamEl = $("#stream");
+    let streamRows = [];
+    function genRow(i){
+      const seed = hashToUnit(persona.id + ":row:" + (i+DAY));
+      const rng = mulberry32(Math.floor(seed*1e9));
+      const types = ["ingest", "transform", "auth", "deploy", "cache", "eval"];
+      const type = types[Math.floor(rng()*types.length)];
+      const risk = rng();
+      const temp = risk > 0.84 ? "warm" : risk > 0.58 ? "neutral" : "cool";
+      const id = `S-${String(Math.floor(rng()*99999)).padStart(5,"0")}`;
+      const drift = (rng()*0.9).toFixed(2);
+      const meta = `${type} • drift ${drift} • shard ${Math.floor(rng()*14)+1}`;
+      const mini = Array.from({length: 14}, ()=>rng());
+      return { id, type, risk, temp, meta, mini };
+    }
+
+    function seedRows(n=6){
+      // create n rows and render them into the ledger
+      streamRows = Array.from({length: n}, (_, i)=> genRow(i));
+      renderStream();
+    }
+
+    function renderStream(){
+      streamEl.innerHTML = "";
+      streamRows.forEach((r, idx)=>{
+        const row = document.createElement("div");
+        row.className = "rounded-2xl bg-white/3 ring-1 ring-white/6 p-3 flex items-center justify-between gap-4";
+        row.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 text-xs font-medium text-white/85">${r.id}</div>
+            <div class="min-w-0">
+              <div class="text-sm font-medium text-white/85 truncate" style="font-family: Space Grotesk, Inter, system-ui;">${r.type} • <span class=\"text-white/55\">${r.meta}</span></div>
+              <div class="text-xs text-white/50">risk ${(r.risk*100).toFixed(0)}% • ${r.temp}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="h-6 w-20 bg-white/6 rounded overflow-hidden" style="display:grid;grid-auto-flow:column;gap:2px;padding:2px;">
+              ${r.mini.slice(0,10).map(v=>`<div style=\"width:${Math.max(2,Math.round(v*12))}px;height:6px;background:linear-gradient(90deg,#44ffd9,#5865ff);opacity:${0.35 + v*0.65};\"></div>`).join("")}
+            </div>
+            <button class="text-xs font-medium text-white/70 hover:text-white/90 transition" data-idx="${idx}">inspect</button>
+          </div>
+        `;
+
+        row.querySelector("button")?.addEventListener("click", ()=>{
+          bumpUsage('ledger', 1);
+          pushTrail(`inspect:${r.id}`);
+          notify(`inspecting ${r.id}`, "normal");
+        });
+
+        streamEl.appendChild(row);
+      });
+    }
+
+    // attach controls
+    const btnMore = $("#btnMoreRows");
+    btnMore?.addEventListener("click", ()=>{
+      // append 3 more rows for the illusion of infinity
+      const start = streamRows.length;
+      const more = Array.from({length:3}, (_,i)=> genRow(start + i));
+      streamRows.push(...more);
+      renderStream();
+      notify("summoned more streams", "normal");
+    });
+
+    // initial seed
+    seedRows(6);
